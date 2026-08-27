@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>謎解き総合クイズ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<style>
+  :root{
+    --bg:#0f1220; --panel:#191d33; --panel2:#1f2440; --line:#2e3559;
+    --text:#e8eaf6; --muted:#a3aacb; --accent:#ffc247; --accent2:#4ad6a8; --ng:#ff7a8a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+    line-height:1.75;padding:24px 16px 64px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.9rem;margin:0 0 4px;letter-spacing:.04em}
+  h2{font-size:1.15rem;margin:0 0 12px}
+  .sub{color:var(--muted);margin:0 0 28px;font-size:.95rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .btn{display:inline-block;border:0;border-radius:999px;padding:14px 32px;font-size:1.05rem;
+    font-weight:700;cursor:pointer;background:var(--accent);color:#241a00;transition:.15s;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sub-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .center{text-align:center}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+  .menu button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:20px;cursor:pointer;color:var(--text);font-family:inherit;transition:.15s}
+  .menu button:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-2px)}
+  .menu .ic{font-size:1.9rem;display:block;margin-bottom:6px}
+  .menu .nm{font-size:1.1rem;font-weight:700;display:block}
+  .menu .ds{font-size:.82rem;color:var(--muted);display:block;margin-top:4px;line-height:1.6}
+  .no{display:inline-block;background:var(--accent);color:#241a00;font-weight:700;
+    border-radius:8px;padding:1px 10px;margin-right:8px}
+  .genre{color:var(--muted);font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .qtext{white-space:pre-wrap;margin:14px 0}
+  .qtext.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:1.12rem;letter-spacing:.12em}
+  .hint{color:var(--muted);font-size:.85rem;margin-bottom:8px}
+  input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    background:#0c0f1c;color:var(--text);font-size:1rem;font-family:inherit}
+  input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+  .res{font-weight:700;border-radius:8px;padding:2px 10px;font-size:.9rem}
+  .ok{background:rgba(74,214,168,.16);color:var(--accent2)}
+  .ng{background:rgba(255,122,138,.16);color:var(--ng)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .label{color:var(--muted);font-size:.85rem;min-width:5.5em}
+  .ansbox{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .exp{border-left:3px solid var(--accent);padding-left:14px;margin-top:12px}
+  .exp p{margin:.35em 0;font-size:.95rem}
+  .score{font-size:1.3rem;font-weight:700}
+  .foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
+  .foot a{color:var(--muted)}
+  ul.rules{color:var(--muted);font-size:.92rem;padding-left:1.2em;margin:0}
+  @media(max-width:520px){body{padding:16px 12px 48px}h1{font-size:1.5rem}.menu{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== トップ ===== -->
+  <section id="view-top">
+    <h1>🧩 謎解き総合クイズ</h1>
+    <p class="sub">ジャンルを選ぶと、その場で10問を自動生成します。押すたびに内容が変わります。</p>
+    <div class="menu" id="menu"></div>
+    <div class="card">
+      <h2>ルール</h2>
+      <ul class="rules">
+        <li>ジャンルを選ぶと、10問がその場で新しく作られます</li>
+        <li>解答は記入式です。分かるものから入力してください</li>
+        <li>下部の「回答する」で、正誤と解説のページに進みます</li>
+      </ul>
+    </div>
+    <p class="foot">出題形式の参考：note（aries_fire338）の
+      <a href="https://note.com/aries_fire338/n/n43976fc830c7" target="_blank" rel="noopener">数字パズル</a>／<a href="https://note.com/aries_fire338/n/n77972730a207" target="_blank" rel="noopener">推理クイズ</a>／<a href="https://note.com/aries_fire338/n/n06b73ec5fdfc" target="_blank" rel="noopener">思考力クイズ</a></p>
+  </section>
+
+  <!-- ===== 問題 ===== -->
+  <section id="view-quiz" hidden>
+    <h1 id="quiz-title">問題</h1>
+    <p class="sub">全10問。答えが分かったら入力欄に記入してください。</p>
+    <div id="quiz-list"></div>
+    <div class="center" style="margin-top:24px">
+      <button class="btn" id="btn-answer">回答する</button>
+      <div style="margin-top:14px"><button class="btn sub-btn" id="btn-back-top">Topに戻る</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 回答・解説 ===== -->
+  <section id="view-result" hidden>
+    <h1>回答と解説</h1>
+    <p class="sub" id="score"></p>
+    <div id="result-list"></div>
+    <div class="center" style="margin-top:24px">
+      <button class="btn" id="btn-retry">同じジャンルでもう10問</button>
+      <div style="margin-top:14px"><button class="btn sub-btn" id="btn-top">Top</button></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===== 数字パズル ジェネレータ =====
+   参考: https://note.com/aries_fire338/n/n43976fc830c7 */
+
+/* ---------- N1. 等比数列 ---------- */
+function numGeometric() {
+  const a = 1 + R.int(5), r = 2 + R.int(3);
+  const seq = [];
+  let v = a;
+  for (let i = 0; i < 6; i++) { seq.push(v); v *= r; }
+  const ans = seq[5];
+  return {
+    genre: '数字パズル（等比数列）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：162',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '隣り合う数の関係を見ます：' + seq.slice(0, 5).map((x, i) => i ? seq[i - 1] + '×' + r + '=' + x : null).filter(Boolean).join('、') + '。',
+      'どの項も前の項の' + r + '倍になっています（等比数列）。',
+      'よって ' + seq[4] + '×' + r + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N2. 差が一定ずつ増える数列 ---------- */
+function numDiffStep() {
+  const a = 1 + R.int(9), d0 = 1 + R.int(4), e = 1 + R.int(3);
+  const seq = [a], diffs = [];
+  let v = a, d = d0;
+  for (let i = 0; i < 5; i++) { diffs.push(d); v += d; seq.push(v); d += e; }
+  const ans = seq[5];
+  return {
+    genre: '数字パズル（階差数列）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：33',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '隣り合う数の差を取ります：' + diffs.slice(0, 4).join(', ') + '。',
+      'この差が' + e + 'ずつ増えているので、次の差は ' + diffs[3] + '+' + e + ' = ' + diffs[4] + ' です。',
+      'よって ' + seq[4] + '+' + diffs[4] + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N3. 2つの規則が交互 ---------- */
+function numAlternate() {
+  const a1 = 1 + R.int(4), r1 = 2 + R.int(2);
+  const a2 = 2 + R.int(5);
+  const r2 = r1 === 2 ? 3 : 2; /* 2つの規則が同じにならないようにする */
+  const odd = [a1, a1 * r1, a1 * r1 * r1, a1 * r1 * r1 * r1];
+  const even = [a2, a2 * r2, a2 * r2 * r2];
+  const seq = [odd[0], even[0], odd[1], even[1], odd[2], even[2], odd[3]];
+  const ans = seq[6];
+  return {
+    genre: '数字パズル（交互の規則）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 6).join(', ') + ', ?',
+    hint: '答え方の例：8',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      'ひとつ飛ばしで見ると、2つの数列が交互に並んでいることが分かります。',
+      '奇数番目：' + odd.slice(0, 3).join(', ') + ' … 前の' + r1 + '倍。',
+      '偶数番目：' + even.join(', ') + ' … 前の' + r2 + '倍。',
+      '「?」は7番目＝奇数番目なので、' + odd[2] + '×' + r1 + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N4. フィボナッチ型 ---------- */
+function numFibo() {
+  const a = 1 + R.int(4), b = 1 + R.int(5);
+  const seq = [a, b];
+  for (let i = 2; i < 8; i++) seq.push(seq[i - 1] + seq[i - 2]);
+  const ans = seq[7];
+  return {
+    genre: '数字パズル（フィボナッチ型）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 7).join(', ') + ', ?',
+    hint: '答え方の例：21',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '前の2つの数を足すと次の数になっています。',
+      '確かめると：' + seq[0] + '+' + seq[1] + '=' + seq[2] + '、' + seq[1] + '+' + seq[2] + '=' + seq[3] + '、' + seq[2] + '+' + seq[3] + '=' + seq[4] + '。',
+      'よって ' + seq[5] + '+' + seq[6] + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N5. 平方数を使った数列 ---------- */
+function numSquarePlus() {
+  const c = R.int(2) === 0 ? R.int(6) : -(1 + R.int(3));
+  const mul = R.pick([1, 1, 2]);
+  const f = n => mul * n * n + c;
+  const seq = [];
+  for (let n = 1; n <= 6; n++) seq.push(f(n));
+  const ans = seq[5];
+  const rule = (mul === 1 ? '（順番の2乗）' : '（順番の2乗の' + mul + '倍）') + (c === 0 ? '' : c > 0 ? 'に' + c + 'を足した数' : 'から' + (-c) + 'を引いた数');
+  return {
+    genre: '数字パズル（平方数の応用）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：37',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '何番目かを n として、1,4,9,16,25… という平方数と見比べます。',
+      '各項は、n の2乗' + (mul === 1 ? '' : 'を' + mul + '倍した数') + (c === 0 ? '' : c > 0 ? 'に' + c + 'を足した数' : 'から' + (-c) + 'を引いた数') + 'になっています。',
+      '確かめると：' + [1, 2, 3].map(n => n + '番目 → ' + n + '²' + (mul === 1 ? '' : '×' + mul) + (c === 0 ? '' : (c > 0 ? '+' + c : c)) + ' = ' + f(n)).join('、') + '。',
+      'よって6番目は 6²' + (mul === 1 ? '' : '×' + mul) + (c === 0 ? '' : (c > 0 ? '+' + c : c)) + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N6. 前の項を◯倍して△を足す ---------- */
+function numLinearRec() {
+  const a = 1 + R.int(3), k = 2 + R.int(3), c = R.pick([-2, -1, 1, 2, 3]);
+  const seq = [a];
+  for (let i = 1; i < 6; i++) seq.push(seq[i - 1] * k + c);
+  const ans = seq[5];
+  const op = c > 0 ? '足す' : '引く';
+  const cc = Math.abs(c);
+  return {
+    genre: '数字パズル（漸化式）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：122',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '前の項と次の項の関係を探します。差が一定でも比が一定でもないので、「◯倍して△を足し引きする」形を試します。',
+      '各項を' + k + '倍して' + cc + 'を' + op + 'と、次の項になります。',
+      '確かめると：' + [0, 1, 2].map(i => seq[i] + '×' + k + (c > 0 ? '+' : '−') + cc + ' = ' + seq[i + 1]).join('、') + '。',
+      'よって ' + seq[4] + '×' + k + (c > 0 ? '+' : '−') + cc + ' = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N7. 桁の組み立て ---------- */
+function numDigitBuild() {
+  const kind = R.pick(['square', 'cube', 'double', 'triple']);
+  const f = n => kind === 'square' ? n * n : kind === 'cube' ? n * n * n : kind === 'double' ? n * 2 : n * 3;
+  const label = kind === 'square' ? 'その順番を2乗した数' : kind === 'cube' ? 'その順番を3乗した数' : kind === 'double' ? 'その順番を2倍した数' : 'その順番を3倍した数';
+  const seq = [];
+  for (let n = 1; n <= 6; n++) seq.push(Number(String(n) + String(f(n))));
+  const ans = seq[5];
+  return {
+    genre: '数字パズル（桁の組み立て）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：525',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '数の大きさではなく、桁の並びに注目します。',
+      '先頭の1桁が「何番目か」、そのあとの数字が' + label + 'になっています。',
+      '確かめると：' + [1, 2, 3].map(n => n + '番目 → ' + n + ' と ' + f(n) + ' を並べて ' + seq[n - 1]).join('、') + '。',
+      'よって6番目は 6 と ' + f(6) + ' を並べて ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N8. 魔方陣 ---------- */
+function numMagic() {
+  let g = [[2, 7, 6], [9, 5, 1], [4, 3, 8]];
+  for (let i = 0; i < 6; i++) {
+    if (R.int(2)) g = [[g[0][2], g[1][2], g[2][2]], [g[0][1], g[1][1], g[2][1]], [g[0][0], g[1][0], g[2][0]]]; /* 回転 */
+    if (R.int(2)) g = g.map(r => r.slice().reverse()); /* 左右反転 */
+  }
+  const add = R.int(2) ? R.int(8) : 0;
+  const mul = R.pick([1, 1, 2]);
+  const grid = g.map(r => r.map(v => v * mul + add));
+  const sum = grid[0][0] + grid[0][1] + grid[0][2];
+  const bi = R.int(3), bj = R.int(3);
+  const ans = grid[bi][bj];
+  const show = grid.map((r, i) => r.map((v, j) => (i === bi && j === bj) ? '?' : String(v)).join('\t')).join('\n');
+  const others = grid[bi].filter((_, j) => j !== bj);
+  const fullRow = [0, 1, 2].filter(i => i !== bi)[0]; /* 「?」を含まない行で合計を求める */
+  return {
+    genre: '数字パズル（魔方陣）',
+    text: '次の3×3のマスは、縦・横・斜めのどの列を足しても合計が同じになります。\n「?」に入る数を答えてください。\n\n' + show,
+    hint: '答え方の例：8',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      'まず合計がいくつになるかを、数字がそろっている行から求めます。' + (fullRow + 1) + '行目は ' + grid[fullRow].join('+') + ' = ' + sum + ' なので、どの列も合計は ' + sum + ' です。',
+      '「?」がある' + (bi + 1) + '行目には ' + others.join(' と ') + ' が入っているので、' + sum + ' − ' + others[0] + ' − ' + others[1] + ' = ' + ans + '。',
+      '念のため' + (bj + 1) + '列目でも確かめると、' + grid.map(r => r[bj]).join('+') + ' = ' + sum + ' で一致します。',
+      'よって答えは ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N9. 累乗数列 ---------- */
+function numPower() {
+  const p = R.pick([2, 3]);
+  const start = R.int(2); /* 0 か 1 から始める */
+  const seq = [];
+  for (let n = start; n < start + 6; n++) seq.push(Math.pow(n, p));
+  const ans = seq[5];
+  const lastN = start + 5;
+  return {
+    genre: '数字パズル（累乗数列）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + seq.slice(0, 5).join(', ') + ', ?',
+    hint: '答え方の例：125',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '各項を素因数に分けて見ると、同じ数を' + p + '回かけた形になっています。',
+      '確かめると：' + [0, 1, 2].map(i => (start + i) + 'の' + p + '乗 = ' + seq[i]).join('、') + '。',
+      'つまり ' + start + ' から順に ' + p + '乗した数が並んでいます。',
+      'よって次は ' + lastN + 'の' + p + '乗 = ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+/* ---------- N10. 平方数・立方数の桁分割 ---------- */
+function numDigitSplit() {
+  const p = R.pick([2, 2, 3]);
+  const digits = [];
+  const src = [];
+  for (let n = 1; digits.length < 14; n++) {
+    const v = Math.pow(n, p);
+    src.push(n + 'の' + p + '乗=' + v);
+    String(v).split('').forEach(d => digits.push(Number(d)));
+  }
+  const showCount = 9 + R.int(3);
+  const ans = digits[showCount];
+  return {
+    genre: '数字パズル（桁の分割）',
+    text: '次の数列の「?」に入る数を答えてください。\n\n' + digits.slice(0, showCount).join(', ') + ', ?',
+    hint: '答え方の例：4',
+    answer: String(ans),
+    accept: [String(ans)],
+    explain: [
+      '1桁の数ばかりが並んでいるので、大きな数を1桁ずつ区切って並べたものだと考えます。',
+      '先頭からつなげて読むと ' + digits.slice(0, showCount).join('') + ' … となります。',
+      'これは ' + src.slice(0, 4).join('、') + ' … と、' + p + '乗した数を順に並べたものです。',
+      'つなげた数字の' + (showCount + 1) + '文字目にあたるので、答えは ' + ans + ' です。'
+    ],
+    mono: true
+  };
+}
+
+const NUMBER_GENERATORS = [
+  numGeometric, numDiffStep, numAlternate, numFibo, numSquarePlus,
+  numLinearRec, numDigitBuild, numMagic, numPower, numDigitSplit
+];
+
+
+/* ===== 推理クイズ ジェネレータ =====
+   参考: https://note.com/aries_fire338/n/n77972730a207 */
+
+/* ---------- 1. 職業推理 ---------- */
+function genJob() {
+  const people = R.sample(NAMES, 3);
+  const jobs = R.sample(['弁護士', '医者', '教師', 'パイロット', '料理人', '画家'], 3);
+  const all = perms(jobs).map(p => ({ map: p }));
+  const key = s => s.map.join(',');
+  for (let t = 0; t < 60; t++) {
+    const sol = R.pick(all);
+    const pool = [];
+    people.forEach((p, i) => jobs.forEach(j => {
+      pool.push({ text: p + 'は' + j + 'ではない', test: s => s.map[i] !== j });
+      pool.push({ text: j + 'をしているのは' + p + 'ではない', test: s => s.map[i] !== j });
+      pool.push({ text: p + 'は' + j + 'である', test: s => s.map[i] === j });
+    }));
+    jobs.forEach(j => people.forEach((p, i) => people.forEach((q, k) => {
+      if (i < k) pool.push({ text: j + 'は' + p + 'か' + q + 'のどちらかだ', test: s => s.map[i] === j || s.map[k] === j });
+    })));
+    const clues = selectClues(all, pool, sol, key, 3);
+    if (!clues) continue;
+    const ans = people.map((p, i) => p + '=' + sol.map[i]).join('、');
+    return {
+      genre: '論理的推論（職業当て）',
+      text: people.join('、') + 'の3人はそれぞれ' + jobs.join('・') + 'のいずれかで、職業はすべて違います。\n次の条件から3人の職業を答えてください。\n' + clues.map((c, i) => (i + 1) + '. ' + c.text).join('\n'),
+      hint: '答え方の例：' + people.map(p => p + '=○○').join('、'),
+      answer: ans,
+      accept: [ans, people.map((p, i) => sol.map[i]).join('')],
+      explain: narrow(all, clues).concat(['よって ' + ans + ' です。'])
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 2. 席順推理（円卓6人） ---------- */
+function genSeat() {
+  const people = R.sample(ALPHA, 6);
+  const anchor = people[0];
+  const others = people.slice(1);
+  const all = perms(others).map(p => ({ seats: [anchor].concat(p) }));
+  const key = s => s.seats.join(',');
+  const posOf = (s, x) => s.seats.indexOf(x);
+  for (let t = 0; t < 60; t++) {
+    const sol = R.pick(all);
+    const pool = [];
+    people.forEach(x => people.forEach(y => {
+      if (x === y) return;
+      pool.push({ text: x + 'は' + y + 'の右隣（時計回りに1つ先）に座っている', test: s => (posOf(s, y) + 1) % 6 === posOf(s, x) });
+      pool.push({ text: x + 'は' + y + 'の左隣（時計回りに1つ手前）に座っている', test: s => (posOf(s, y) + 5) % 6 === posOf(s, x) });
+      pool.push({ text: x + 'は' + y + 'の真向かいに座っている', test: s => (posOf(s, y) + 3) % 6 === posOf(s, x) });
+      pool.push({ text: x + 'と' + y + 'は隣り合っていない', test: s => { const d = Math.abs(posOf(s, x) - posOf(s, y)); return d !== 1 && d !== 5; } });
+      pool.push({ text: '時計回りに ' + y + ' → 誰か1人 → ' + x + ' の順で座っている', test: s => (posOf(s, y) + 2) % 6 === posOf(s, x) });
+    }));
+    const clues = selectClues(all, pool, sol, key, 4);
+    if (!clues) continue;
+    return {
+      genre: '空間配置推論（席順）',
+      text: people.join('、') + 'の6人が円卓に等間隔で座っています。' + anchor + 'を起点に、時計回りの並び順を答えてください。\n' + clues.map((c, i) => (i + 1) + '. ' + c.text).join('\n'),
+      hint: '答え方の例：' + anchor + '→○→○→○→○→○',
+      answer: anchor + 'から時計回りに ' + sol.seats.join('→'),
+      accept: [sol.seats.join('→'), sol.seats.join(''), sol.seats.join('、'), sol.seats.join(',')],
+      explain: narrow(all, clues).concat(['よって' + anchor + 'から時計回りに ' + sol.seats.join('→') + ' の順です。'])
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 3. 嘘つき特定 ---------- */
+function genLiar() {
+  const people = R.sample(ALPHA, 5);
+  const all = combos(people, 2).map(l => ({ liars: l }));
+  const isLiar = (s, p) => s.liars.indexOf(p) >= 0;
+  for (let t = 0; t < 300; t++) {
+    const sol = R.pick(all);
+    const stmts = people.map(p => {
+      const others = people.filter(q => q !== p);
+      const q = R.pick(others);
+      const pair = R.sample(others, 2);
+      const kinds = [
+        { text: q + 'は嘘つきだ', truth: s => isLiar(s, q) },
+        { text: q + 'は正直者だ', truth: s => !isLiar(s, q) },
+        { text: pair[0] + 'と' + pair[1] + 'の少なくとも一方は嘘つきだ', truth: s => isLiar(s, pair[0]) || isLiar(s, pair[1]) },
+        { text: pair[0] + 'と' + pair[1] + 'はどちらも正直者だ', truth: s => !isLiar(s, pair[0]) && !isLiar(s, pair[1]) },
+        { text: '私は嘘つきではない', truth: s => !isLiar(s, p) }
+      ];
+      const k = R.pick(kinds);
+      return { who: p, text: k.text, truth: k.truth };
+    });
+    const consistent = all.filter(s => stmts.every(st => isLiar(s, st.who) ? !st.truth(s) : st.truth(s)));
+    if (consistent.length !== 1) continue;
+    const set = consistent[0].liars;
+    const ans = set.join('と');
+    const lines = ['嘘つき2人の組み合わせは全' + all.length + '通り。それぞれを仮定して、5人の発言が「正直者の発言=本当／嘘つきの発言=嘘」になるか調べます。'];
+    all.forEach(s => {
+      const bad = stmts.find(st => (isLiar(s, st.who) ? st.truth(s) : !st.truth(s)));
+      if (bad) lines.push('・嘘つき=' + s.liars.join('と') + 'と仮定 → ' + bad.who + 'の発言「' + bad.text + '」が' + (isLiar(s, bad.who) ? '本当になってしまい、嘘つきという仮定と矛盾' : '嘘になってしまい、正直者という仮定と矛盾') + '。不成立。');
+      else lines.push('・嘘つき=' + s.liars.join('と') + 'と仮定 → すべての発言が矛盾なく成立。');
+    });
+    lines.push('矛盾しない組み合わせは1つだけなので、嘘つきは ' + ans + ' です。');
+    return {
+      genre: '矛盾検出（嘘つき当て）',
+      text: people.join('、') + 'の5人のうち、ちょうど2人が嘘つき（発言はすべて嘘）で、残り3人は正直者（発言はすべて本当）です。\n5人は次のように発言しました。嘘つき2人を答えてください。\n' + stmts.map(s => s.who + '「' + s.text + '」').join('\n'),
+      hint: '答え方の例：AとB',
+      answer: ans,
+      accept: [ans, set.join(''), set.join('、'), set.join(','), set.slice().reverse().join('と'), set.slice().reverse().join('')],
+      explain: lines
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 4. 曜日特定 ---------- */
+function genWeekday() {
+  const days = ['月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日', '日曜日'];
+  const people = R.sample(NAMES, 5);
+  const all = [];
+  days.forEach(d => people.forEach(p => all.push({ day: d, liar: p })));
+  for (let t = 0; t < 300; t++) {
+    const sol = R.pick(all);
+    const stmts = people.map(p => {
+      const d = R.pick(days), d2 = R.pick(days);
+      const kinds = [
+        { text: '事件が起きたのは' + d + 'だ', truth: s => s.day === d },
+        { text: '事件が起きたのは' + d + 'ではない', truth: s => s.day !== d },
+        { text: '事件が起きたのは' + d + 'か' + d2 + 'のどちらかだ', truth: s => s.day === d || s.day === d2 },
+        { text: '事件が起きたのは平日（月〜金）だ', truth: s => days.indexOf(s.day) < 5 },
+        { text: '事件が起きたのは週の後半（木・金・土・日）だ', truth: s => days.indexOf(s.day) >= 3 },
+        { text: '事件が起きたのは' + d + 'より後の曜日だ（月曜始まりで考える）', truth: s => days.indexOf(s.day) > days.indexOf(d) }
+      ];
+      const k = R.pick(kinds);
+      return { who: p, text: k.text, truth: k.truth };
+    });
+    const ok = all.filter(s => stmts.every(st => st.who === s.liar ? !st.truth(s) : st.truth(s)));
+    if (ok.length !== 1) continue;
+    const s0 = ok[0];
+    const lines = ['嘘をついているのは1人だけなので、事件の曜日を月〜日で順に仮定し、そのとき嘘になる発言がちょうど1つになる曜日を探します。'];
+    days.forEach(d => {
+      const falses = stmts.filter(st => !st.truth({ day: d }));
+      lines.push('・' + d + 'と仮定 → 嘘になる発言は' + falses.length + '件' + (falses.length ? '（' + falses.map(f => f.who).join('・') + '）' : '') + '。' + (falses.length === 1 ? '条件に合います。' : '「嘘つきは1人」に合わないので不成立。'));
+    });
+    lines.push('よって事件が起きたのは ' + s0.day + '、嘘をついていたのは' + s0.liar + 'です。');
+    return {
+      genre: '制約充足（曜日当て）',
+      text: 'ある事件について5人が証言しましたが、このうち1人だけが嘘をついています。\n事件が起きたのは何曜日か答えてください。\n' + stmts.map(s => s.who + '「' + s.text + '」').join('\n'),
+      hint: '答え方の例：木曜日',
+      answer: s0.day + '（嘘をついていたのは' + s0.liar + '）',
+      accept: [s0.day, s0.day.replace('曜日', ''), s0.day.replace('日', '')],
+      explain: lines
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 5. 部屋割り ---------- */
+function genRoom() {
+  const people = R.sample(ALPHA, 6);
+  const rooms = ['赤い部屋', '青い部屋', '緑の部屋'];
+  const all = [], seen = {};
+  perms(people).forEach(p => {
+    const g = [[p[0], p[1]].sort(), [p[2], p[3]].sort(), [p[4], p[5]].sort()];
+    const k = g.map(x => x.join('')).join('|');
+    if (!seen[k]) { seen[k] = 1; all.push({ key: k, groups: g }); }
+  });
+  const roomOf = (s, x) => rooms[s.groups.findIndex(g => g.indexOf(x) >= 0)];
+  const key = s => s.key;
+  for (let t = 0; t < 60; t++) {
+    const sol = R.pick(all);
+    const target = R.pick(people);
+    const pool = [];
+    people.forEach(x => people.forEach(y => {
+      if (x >= y) return;
+      pool.push({ text: x + 'と' + y + 'は同じ部屋だ', test: s => roomOf(s, x) === roomOf(s, y) });
+      pool.push({ text: x + 'と' + y + 'は別の部屋だ', test: s => roomOf(s, x) !== roomOf(s, y) });
+    }));
+    people.forEach(x => rooms.forEach(r => {
+      pool.push({ text: x + 'は' + r + 'にいる', test: s => roomOf(s, x) === r });
+      pool.push({ text: x + 'は' + r + 'にはいない', test: s => roomOf(s, x) !== r });
+    }));
+    const clues = selectClues(all, pool, sol, key, 4);
+    if (!clues) continue;
+    const ansRoom = roomOf(sol, target);
+    const mate = sol.groups.find(g => g.indexOf(target) >= 0).filter(x => x !== target)[0];
+    return {
+      genre: '組合せ推論（部屋割り）',
+      text: people.join('、') + 'の6人が、' + rooms.join('・') + 'の3部屋に2人ずつ分かれて泊まりました。\n次の条件から、' + target + 'がどの部屋にいるか答えてください。\n' + clues.map((c, i) => (i + 1) + '. ' + c.text).join('\n'),
+      hint: '答え方の例：青い部屋',
+      answer: ansRoom + '（同室は' + mate + '）',
+      accept: [ansRoom, ansRoom.replace('い部屋', '').replace('の部屋', '').replace('部屋', '')],
+      explain: narrow(all, clues).concat([
+        '確定した部屋割りは、' + rooms.map((r, i) => r + '=' + sol.groups[i].join('と')).join('、') + ' です。',
+        'よって' + target + 'は ' + ansRoom + '（同室は' + mate + '）です。'
+      ])
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 6. トーナメント推理 ---------- */
+function genTournament() {
+  const p = R.sample(ALPHA, 4);
+  const all = [];
+  [0, 1].forEach(a => [0, 1].forEach(b => [0, 1].forEach(f => {
+    const w1 = p[a], w2 = p[2 + b];
+    all.push({ w1: w1, w2: w2, champ: f === 0 ? w1 : w2, l1: p[1 - a], l2: p[2 + (1 - b)] });
+  })));
+  const key = s => s.w1 + s.w2 + s.champ;
+  const beat = (s, x, y) => (s.w1 === x && s.l1 === y) || (s.w2 === x && s.l2 === y) || (s.champ === x && (s.w1 === y || s.w2 === y) && y !== x);
+  for (let t = 0; t < 60; t++) {
+    const sol = R.pick(all);
+    const pool = [];
+    p.forEach(x => p.forEach(y => {
+      if (x === y) return;
+      pool.push({ text: x + 'は' + y + 'に勝った', test: s => beat(s, x, y) });
+      pool.push({ text: x + 'と' + y + 'は一度も対戦していない', test: s => !beat(s, x, y) && !beat(s, y, x) });
+    }));
+    p.forEach(x => {
+      pool.push({ text: x + 'は決勝に進んだ', test: s => s.w1 === x || s.w2 === x });
+      pool.push({ text: x + 'は決勝に進めなかった', test: s => s.w1 !== x && s.w2 !== x });
+      pool.push({ text: x + 'は1試合しかしていない', test: s => s.w1 !== x && s.w2 !== x });
+      pool.push({ text: x + 'は2試合した', test: s => s.w1 === x || s.w2 === x });
+    });
+    const clues = selectClues(all, pool, sol, key, 3);
+    if (!clues) continue;
+    return {
+      genre: '勝敗推理（トーナメント）',
+      text: p.join('、') + 'の4人でトーナメント戦を行いました。準決勝は「' + p[0] + ' 対 ' + p[1] + '」と「' + p[2] + ' 対 ' + p[3] + '」で、その勝者同士が決勝を戦います。\n次の情報から優勝者を答えてください。\n' + clues.map((c, i) => (i + 1) + '. ' + c.text).join('\n'),
+      hint: '答え方の例：A',
+      answer: '優勝は' + sol.champ + '（決勝は' + sol.w1 + ' 対 ' + sol.w2 + '）',
+      accept: [sol.champ, sol.champ + 'が優勝'],
+      explain: narrow(all, clues).concat(['決勝は' + sol.w1 + ' 対 ' + sol.w2 +'となり、優勝は ' + sol.champ + ' です。'])
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 7. 暗号解読（法則性） ---------- */
+function genCaesar() {
+  const words = ['COLD', 'WARM', 'FIRE', 'DOOR', 'LOCK', 'BOOK', 'ROOM', 'CODE', 'DARK', 'GOLD', 'MOON', 'STAR', 'WIND', 'RING', 'MASK', 'CLUE'];
+  const two = R.sample(words, 2), a = two[0], b = two[1];
+  const shift = 1 + R.int(4);
+  const dir = R.pick([1, -1]);
+  const enc = w => w.split('').map(c => String.fromCharCode(65 + (((c.charCodeAt(0) - 65 + dir * shift) % 26) + 26) % 26)).join('');
+  const ans = enc(b);
+  return {
+    genre: '法則性認識（暗号）',
+    text: 'ある暗号のルールでは、「' + a + '」は「' + enc(a) + '」に変換されます。\n同じルールで「' + b + '」を変換すると、どうなりますか。',
+    hint: '答え方の例：XBSN（アルファベット大文字）',
+    answer: ans,
+    accept: [ans, ans.toLowerCase()],
+    explain: [
+      a + ' と ' + enc(a) + ' を1文字ずつ対応させます：' + a.split('').map((c, i) => c + '→' + enc(a)[i]).join('、') + '。',
+      'どの文字もアルファベット順で' + (dir === 1 ? '後ろ' : '前') + 'に' + shift + 'つずれています（Zの次はAに戻ります）。これはシーザー暗号と呼ばれる形式です。',
+      '同じルールを ' + b + ' に当てはめると、' + b.split('').map((c, i) => c + '→' + ans[i]).join('、') + '。',
+      'よって答えは ' + ans + ' です。'
+    ]
+  };
+}
+
+/* ---------- 8. 騎士と盗賊 ---------- */
+function genKnight() {
+  const x = '左の人', y = '右の人';
+  const doors = ['左の道', '右の道'];
+  const all = [];
+  [true, false].forEach(kx => [true, false].forEach(ky => doors.forEach(d => all.push({ kx: kx, ky: ky, door: d }))));
+  for (let t = 0; t < 300; t++) {
+    const mk = speaker => {
+      const other = speaker === x ? y : x;
+      const otherK = speaker === x ? (s => s.ky) : (s => s.kx);
+      const selfK = speaker === x ? (s => s.kx) : (s => s.ky);
+      const d = R.pick(doors);
+      const cand = [
+        { text: '村へ続くのは' + d + 'だ', truth: s => s.door === d },
+        { text: other + 'は騎士だ', truth: s => otherK(s) },
+        { text: other + 'は盗賊だ', truth: s => !otherK(s) },
+        { text: '私は騎士だ', truth: s => selfK(s) },
+        { text: '私たち2人のうち、少なくとも1人は盗賊だ', truth: s => !(s.kx && s.ky) },
+        { text: '村へ続くのは' + d + 'で、かつ' + other + 'は騎士だ', truth: s => s.door === d && otherK(s) },
+        { text: '私が騎士なら、村へ続くのは' + d + 'だ', truth: s => !selfK(s) || s.door === d }
+      ];
+      return R.pick(cand);
+    };
+    const sx = mk(x), sy = mk(y);
+    const ok = all.filter(s => (s.kx ? sx.truth(s) : !sx.truth(s)) && (s.ky ? sy.truth(s) : !sy.truth(s)));
+    const left = ok.map(s => s.door).filter((v, i, arr) => arr.indexOf(v) === i);
+    if (ok.length === 0 || left.length !== 1) continue;
+    const ans = left[0];
+    const lines = ['騎士（必ず本当）と盗賊（必ず嘘）の組み合わせは4通り。それぞれについて、2人の発言が成立するか調べます。'];
+    [true, false].forEach(kx => [true, false].forEach(ky => {
+      const cases = doors.filter(d => { const s = { kx: kx, ky: ky, door: d }; return (kx ? sx.truth(s) : !sx.truth(s)) && (ky ? sy.truth(s) : !sy.truth(s)); });
+      lines.push('・' + x + '=' + (kx ? '騎士' : '盗賊') + '、' + y + '=' + (ky ? '騎士' : '盗賊') + ' → ' + (cases.length ? '成立。このとき村へ続くのは' + cases.join('か') + '。' : '発言が矛盾するので不成立。'));
+    }));
+    lines.push('成立するどのケースでも村へ続く道は同じなので、答えは ' + ans + ' です。');
+    return {
+      genre: '論理（騎士と盗賊）',
+      text: '分かれ道に2人が立っています。この島の住人は、必ず本当のことを言う「騎士」か、必ず嘘をつく「盗賊」のどちらかです（どちらが何かは分かりません）。\n2人は次のように言いました。村へ続くのはどちらの道か答えてください。\n' + x + '「' + sx.text + '」\n' + y + '「' + sy.text + '」',
+      hint: '答え方の例：左の道',
+      answer: ans,
+      accept: [ans, ans.replace('の道', ''), ans.replace('道', '')],
+      explain: lines
+    };
+  }
+  return genCaesar();
+}
+
+/* ---------- 9. 数独（4×4） ---------- */
+function genSudoku() {
+  let g = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]];
+  const swapRows = (a, b) => { const t = g[a]; g[a] = g[b]; g[b] = t; };
+  const swapCols = (a, b) => g.forEach(r => { const t = r[a]; r[a] = r[b]; r[b] = t; });
+  for (let i = 0; i < 16; i++) {
+    const t = R.int(3);
+    if (t === 0) { const p = R.pick([[0, 1], [2, 3]]); swapRows(p[0], p[1]); }
+    else if (t === 1) { const p = R.pick([[0, 1], [2, 3]]); swapCols(p[0], p[1]); }
+    else { const a = 1 + R.int(4), b = 1 + R.int(4); g = g.map(r => r.map(v => v === a ? b : v === b ? a : v)); }
+  }
+  const sol = g.map(r => r.slice());
+  const okGrid = gr => {
+    for (let i = 0; i < 4; i++) {
+      const row = gr[i].filter(Boolean), col = gr.map(r => r[i]).filter(Boolean);
+      if (new Set(row).size !== row.length || new Set(col).size !== col.length) return false;
+    }
+    const boxes = [[0, 0], [0, 2], [2, 0], [2, 2]];
+    for (let k = 0; k < 4; k++) {
+      const r = boxes[k][0], c = boxes[k][1];
+      const box = [gr[r][c], gr[r][c + 1], gr[r + 1][c], gr[r + 1][c + 1]].filter(Boolean);
+      if (new Set(box).size !== box.length) return false;
+    }
+    return true;
+  };
+  const countSol = gr => {
+    let e = null;
+    for (let i = 0; i < 4 && !e; i++) for (let j = 0; j < 4; j++) if (!gr[i][j]) { e = [i, j]; break; }
+    if (!e) return 1;
+    let n = 0;
+    for (let v = 1; v <= 4; v++) {
+      gr[e[0]][e[1]] = v;
+      if (okGrid(gr)) n += countSol(gr);
+      gr[e[0]][e[1]] = 0;
+      if (n > 1) break;
+    }
+    return n;
+  };
+  const cells = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) cells.push([i, j]);
+  const puz = sol.map(r => r.slice());
+  R.shuffle(cells).forEach(c => {
+    const keep = puz[c[0]][c[1]];
+    puz[c[0]][c[1]] = 0;
+    if (countSol(puz.map(r => r.slice())) !== 1) puz[c[0]][c[1]] = keep;
+  });
+  const show = gr => gr.map(r => r.map(v => v || '□').join(' ')).join('\n');
+  const ansStr = sol.map(r => r.join('')).join(' / ');
+  const lines = ['各行・各列・太枠の2×2ブロックのそれぞれに1〜4が1つずつ入る、というルールで埋めていきます。'];
+  sol.forEach((r, i) => {
+    const blanks = puz[i].map((v, j) => v ? null : (j + 1) + '列目=' + r[j]).filter(Boolean);
+    const given = puz[i].filter(Boolean);
+    if (blanks.length) lines.push((i + 1) + '行目：すでに ' + (given.length ? given.join('・') : '（数字なし）') + ' が入っており、列とブロックの条件と合わせると ' + blanks.join('、') + ' に決まります。');
+  });
+  lines.push('完成した盤面は ' + ansStr + ' です。');
+  return {
+    genre: '制約充足（数独4×4）',
+    text: '4×4の数独です。各行・各列・太枠の2×2ブロックに、1〜4の数字が1つずつ入ります。\n□に入る数字を求め、完成した盤面を上の行から順に答えてください。\n\n' + show(puz),
+    hint: '答え方の例：1234 / 3412 / 2143 / 4321',
+    answer: ansStr,
+    accept: [ansStr, sol.map(r => r.join('')).join('/'), sol.map(r => r.join('')).join(''), sol.map(r => r.join('')).join(',')],
+    explain: lines,
+    mono: true
+  };
+}
+
+/* ---------- 10. 大小関係推理 ---------- */
+function genOrder() {
+  const classes = ['A組', 'B組', 'C組', 'D組', 'E組'];
+  const values = R.shuffle([30, 32, 35, 38, 40, 42, 45, 48, 50]).slice(0, 5).sort((a, b) => a - b);
+  const all = perms(classes).map(p => ({ order: p }));
+  const numOf = (s, c) => values[4 - s.order.indexOf(c)];
+  const key = s => s.order.join('');
+  for (let t = 0; t < 60; t++) {
+    const sol = R.pick(all);
+    const pool = [];
+    classes.forEach(x => classes.forEach(y => {
+      if (x === y) return;
+      pool.push({ text: x + 'は' + y + 'より生徒が多い', test: s => numOf(s, x) > numOf(s, y) });
+      pool.push({ text: x + 'は' + y + 'より生徒が少ない', test: s => numOf(s, x) < numOf(s, y) });
+    }));
+    classes.forEach(x => {
+      pool.push({ text: x + 'が最も生徒が多い', test: s => s.order[0] === x });
+      pool.push({ text: x + 'が最も生徒が少ない', test: s => s.order[4] === x });
+      [1, 2, 3].forEach(k => pool.push({ text: x + 'は多い方から数えて' + (k + 1) + '番目だ', test: s => s.order[k] === x }));
+      const v = values[4 - sol.order.indexOf(x)];
+      pool.push({ text: x + 'はちょうど' + v + '人だ', test: s => numOf(s, x) === v });
+    });
+    const clues = selectClues(all, pool, sol, key, 4);
+    if (!clues) continue;
+    const ans = sol.order.join('→');
+    return {
+      genre: '順序付け（大小関係）',
+      text: classes.join('・') + 'の5クラスは、生徒数がすべて異なり、いずれも ' + values.join('人・') + '人 のどれかです。\n次の条件から、生徒数が多い順にクラスを並べてください。\n' + clues.map((c, i) => (i + 1) + '. ' + c.text).join('\n'),
+      hint: '答え方の例：A組→D組→C組→E組→B組',
+      answer: ans + '（' + sol.order.map((c, i) => c + '=' + values[4 - i] + '人').join('、') + '）',
+      accept: [ans, sol.order.join(''), sol.order.join('、'), sol.order.join(','), sol.order.map(c => c[0]).join(''), sol.order.map(c => c[0]).join('→')],
+      explain: narrow(all, clues).concat(['よって多い順に ' + ans + ' です。'])
+    };
+  }
+  return genCaesar();
+}
+
+const REASONING_GENERATORS = [
+  genJob, genSeat, genLiar, genWeekday, genRoom, genTournament, genCaesar, genKnight, genSudoku, genOrder
+];
+
+
+/* ===== 思考力クイズ ジェネレータ =====
+   参考: https://note.com/aries_fire338/n/n06b73ec5fdfc */
+
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+/* ---------- T1. 天秤で偽物を特定する最小回数 ---------- */
+function thinkBalance() {
+  const n = R.pick([9, 12, 20, 27, 30, 45, 60, 81]);
+  let k = 0, cover = 1;
+  while (cover < n) { cover *= 3; k++; }
+  const groups = [];
+  let rest = n;
+  for (let i = 0; i < k; i++) { rest = Math.ceil(rest / 3); groups.push(rest); }
+  return {
+    genre: '思考力（天秤）',
+    text: n + '個のボールがあります。見た目は同じですが、1個だけほかより重いものが混ざっています。\n上皿天秤を使って必ず重い1個を見つけるには、最低で何回はかればよいですか。',
+    hint: '答え方の例：3回',
+    answer: k + '回',
+    accept: [k + '回', String(k)],
+    explain: [
+      '天秤は1回で「左が重い／右が重い／つり合う」の3通りの結果が出ます。つまり1回はかるごとに候補を約3分の1に減らせます。',
+      'そこで全体を3つのグループに分け、同じ数の2グループを天秤に乗せます。傾けばその皿のグループ、つり合えば乗せなかったグループに重い1個があります。',
+      'この操作を繰り返すと候補は ' + n + '個 → ' + groups.join('個 → ') + '個 と減っていきます。',
+      k + '回で候補が1個になるので、答えは ' + k + '回 です。1回で3分の1にしか絞れない以上、3の' + (k - 1) + '乗＝' + (cover / 3) + ' 個までしか ' + (k - 1) + '回では区別できず、3の' + k + '乗＝' + cover + ' ≧ ' + n + ' となる ' + k + '回が必要十分です。'
+    ]
+  };
+}
+
+/* ---------- T2. 毒入りボトルを二進数で特定 ---------- */
+function thinkPoison() {
+  const n = R.pick([8, 16, 100, 128, 500, 1000, 1024]);
+  let k = 0, cover = 1;
+  while (cover < n) { cover *= 2; k++; }
+  return {
+    genre: '思考力（情報の圧縮）',
+    text: n + '本のジュースのうち、1本だけに苦い薬が入っています。\n薬を飲むと、ちょうど24時間後にお腹が痛くなります（味では分かりません）。\n24時間後に薬入りの1本を必ず特定するには、最低で何人が味見をすればよいですか。ただし味見は1回だけ、全員が同時に行います。',
+    hint: '答え方の例：10人',
+    answer: k + '人',
+    accept: [k + '人', String(k)],
+    explain: [
+      '1人につき「お腹が痛くなった／ならなかった」の2通りの結果しか得られません。つまり ' + k + '人なら 2の' + k + '乗＝' + cover + ' 通りの結果を区別できます。',
+      'ボトルに0〜' + (n - 1) + 'の番号を振り、その番号を2進数で書きます。' + k + '桁あれば全部の番号を表せます。',
+      'そして「番号の1桁目が1のボトル」を1人目が、「2桁目が1のボトル」を2人目が…というように、担当の桁が1になっているボトルを少しずつ混ぜて飲みます。',
+      '24時間後、お腹が痛くなった人の番号の桁を1、そうでない桁を0として並べれば、薬入りボトルの番号がそのまま復元できます。',
+      cover + ' ≧ ' + n + ' なので、' + k + '人 で足ります。'
+    ]
+  };
+}
+
+/* ---------- T3. くじ・玉の確率 ---------- */
+function thinkProbability() {
+  const red = 2 + R.int(4), white = 2 + R.int(4);
+  const total = red + white;
+  const c = (n, k) => { let v = 1; for (let i = 0; i < k; i++) v = v * (n - i) / (i + 1); return Math.round(v); };
+  const all = c(total, 2), hit = c(red, 2);
+  const g = gcd(hit, all);
+  const frac = (hit / g) + '/' + (all / g);
+  const pct = Math.round(hit / all * 1000) / 10;
+  return {
+    genre: '思考力（確率）',
+    text: '袋の中に赤い玉が' + red + '個、白い玉が' + white + '個入っています。\nよく混ぜてから同時に2個取り出すとき、2個とも赤い玉である確率はいくつですか。分数で答えてください。',
+    hint: '答え方の例：3/10',
+    answer: frac + '（およそ' + pct + '％）',
+    accept: [frac, hit + '/' + all, pct + '%', pct + '％', String(Math.round(hit / all * 10000) / 10000)],
+    explain: [
+      '「同時に2個」なので、取り出す順番は考えません。' + total + '個から2個を選ぶ組み合わせは ' + total + '×' + (total - 1) + '÷2 = ' + all + '通りです。',
+      'そのうち2個とも赤になるのは、赤' + red + '個から2個を選ぶ場合で ' + red + '×' + (red - 1) + '÷2 = ' + hit + '通りです。',
+      'よって確率は ' + hit + '/' + all + (g > 1 ? '、約分して ' + frac : '') + '（およそ' + pct + '％）です。',
+      '1個ずつ順に取る計算（' + red + '/' + total + ' × ' + (red - 1) + '/' + (total - 1) + '）でも同じ答えになります。'
+    ]
+  };
+}
+
+/* ---------- T4. 水を正確に量る（幅優先探索で最小手数） ---------- */
+function thinkWaterJug() {
+  const pairs = [[5, 3], [7, 4], [8, 3], [9, 4], [7, 3], [5, 2], [8, 5], [11, 4]];
+  const pr = R.pick(pairs), A = pr[0], B = pr[1];
+  const targets = [];
+  for (let t = 1; t < A; t++) if (t % gcd(A, B) === 0 && t !== A && t !== B) targets.push(t);
+  const target = R.pick(targets);
+  /* 幅優先探索で最小手数と手順を求める */
+  const start = '0,0', seen = {}; seen[start] = null;
+  const queue = [[0, 0]];
+  let goal = null;
+  while (queue.length && !goal) {
+    const cur = queue.shift(), a = cur[0], b = cur[1];
+    const moves = [
+      [[A, b], A + 'Lの容器を満タンにする'],
+      [[a, B], B + 'Lの容器を満タンにする'],
+      [[0, b], A + 'Lの容器を空にする'],
+      [[a, 0], B + 'Lの容器を空にする'],
+      [[a - Math.min(a, B - b), b + Math.min(a, B - b)], A + 'Lの容器から' + B + 'Lの容器へ、いっぱいになるまで移す'],
+      [[a + Math.min(b, A - a), b - Math.min(b, A - a)], B + 'Lの容器から' + A + 'Lの容器へ、いっぱいになるまで移す']
+    ];
+    for (const m of moves) {
+      const k = m[0][0] + ',' + m[0][1];
+      if (k in seen) continue;
+      seen[k] = { from: a + ',' + b, act: m[1] };
+      queue.push(m[0]);
+      if (m[0][0] === target || m[0][1] === target) { goal = k; break; }
+    }
+  }
+  const path = [];
+  let cur = goal;
+  while (seen[cur]) { path.unshift({ act: seen[cur].act, state: cur }); cur = seen[cur].from; }
+  const steps = path.length;
+  if (steps < 4) return thinkWaterJug(); /* 1〜3手で終わる自明な問題は作り直す */
+  return {
+    genre: '思考力（水を量る）',
+    text: '目盛りのない' + A + 'Lの容器と' + B + 'Lの容器が1つずつあります。水は好きなだけ使えます。\nちょうど' + target + 'Lの水を量り取るには、最低で何回の操作が必要ですか。\n「容器を満タンにする」「容器を空にする」「片方からもう片方へ移す」をそれぞれ1回と数えます。',
+    hint: '答え方の例：4回',
+    answer: steps + '回',
+    accept: [steps + '回', String(steps)],
+    explain: ['最短の手順は次の通りです（カッコ内は「' + A + 'Lの容器, ' + B + 'Lの容器」の水の量）。']
+      .concat(path.map((p, i) => (i + 1) + '. ' + p.act + ' →（' + p.state.replace(',', ', ') + '）'))
+      .concat([
+        'これで ' + target + 'L がちょうど量り取れます。',
+        'すべての操作の組み合わせを短い順に調べても、これより少ない手数では ' + target + 'L を作れないので、答えは ' + steps + '回 です。'
+      ])
+  };
+}
+
+/* ---------- T5. 比例のひっかけ（運搬料金） ---------- */
+function thinkProportion() {
+  const unit = R.pick([10, 20, 25, 50]);
+  const fee = R.pick([50, 60, 100, 120]);
+  const times = 2 + R.int(3);
+  const total = unit * times;
+  const ans = fee * times;
+  return {
+    genre: '思考力（ひっかけ）',
+    text: '荷物を運ぶ料金は重さに比例していて、' + unit + 'kgの荷物を100m運ぶと' + fee + '円かかります。\nでは' + total + 'kgの荷物を100m運ぶとき、料金を最も安くするといくらになりますか。',
+    hint: '答え方の例：200円',
+    answer: ans + '円',
+    accept: [ans + '円', String(ans)],
+    explain: [
+      '「最も安く」と言われると、分けて運ぶなど得な方法があるように感じますが、料金は重さに比例しています。',
+      '比例するということは、1kgあたりの料金が常に一定（' + fee + '÷' + unit + ' = ' + (fee / unit) + '円）だということです。',
+      'そのため ' + times + '回に分けて運んでも、料金は ' + fee + '円 × ' + times + '回 = ' + ans + '円 で、まとめて運ぶ場合と変わりません。',
+      'よって答えは ' + ans + '円 です。「安くする工夫の余地がない」と見抜けるかを問う問題です。'
+    ]
+  };
+}
+
+/* ---------- T6. 握手・対戦の総数 ---------- */
+function thinkHandshake() {
+  const n = 5 + R.int(16);
+  const kind = R.pick(['handshake', 'league', 'line']);
+  if (kind === 'line') {
+    const ans = n * (n - 1) / 2;
+    return {
+      genre: '思考力（組み合わせ）',
+      text: 'パーティーに' + n + '人が集まりました。全員がほかの全員と1回ずつ握手をします。\n握手は全部で何回行われますか。',
+      hint: '答え方の例：45回',
+      answer: ans + '回',
+      accept: [ans + '回', String(ans)],
+      explain: [
+        '1人あたり、自分以外の ' + (n - 1) + '人と握手します。',
+        '単純にかけると ' + n + '×' + (n - 1) + ' = ' + n * (n - 1) + ' ですが、これは「AとB」の握手をAの側とBの側で2回数えています。',
+        'よって2で割って ' + n * (n - 1) + '÷2 = ' + ans + '回 です。'
+      ]
+    };
+  }
+  if (kind === 'league') {
+    const ans = n * (n - 1) / 2;
+    return {
+      genre: '思考力（組み合わせ）',
+      text: n + 'チームが総当たり戦（すべてのチームと1回ずつ対戦）を行います。\n試合は全部で何試合になりますか。',
+      hint: '答え方の例：45試合',
+      answer: ans + '試合',
+      accept: [ans + '試合', String(ans), ans + '回'],
+      explain: [
+        '1チームあたり ' + (n - 1) + '試合します。全チーム分では ' + n + '×' + (n - 1) + ' = ' + n * (n - 1) + ' になります。',
+        'ただし1試合は2チームで行うため、この数え方ではすべての試合を2回ずつ数えています。',
+        'よって2で割って ' + ans + '試合 です。'
+      ]
+    };
+  }
+  const ans = n - 1;
+  return {
+    genre: '思考力（発想の転換）',
+    text: n + '人が参加するトーナメント戦（負けたらその場で敗退）を行い、優勝者を1人決めます。\n試合は全部で何試合になりますか。',
+    hint: '答え方の例：15試合',
+    answer: ans + '試合',
+    accept: [ans + '試合', String(ans), ans + '回'],
+    explain: [
+      '組み合わせ表を書いて数え上げようとすると、人数が半端なとき（不戦勝が出るとき）に苦労します。',
+      '「試合」ではなく「敗者」に注目すると簡単になります。1試合につき、必ず1人だけ敗者が出ます。',
+      '優勝者以外の ' + ans + '人は全員どこかで1回負けるので、敗者はちょうど ' + ans + '人。',
+      'つまり試合数も同じ ' + ans + '試合 です。組み合わせの形によらず答えは変わりません。'
+    ]
+  };
+}
+
+/* ---------- T7. 一筆書き（オイラーの定理） ---------- */
+function thinkEuler() {
+  const n = 5 + R.int(3);
+  const V = [];
+  for (let i = 0; i < n; i++) V.push(String.fromCharCode(65 + i));
+  /* まず全体をつなぐ道を作り、そのあと辺をランダムに足す */
+  const edges = [];
+  const has = (a, b) => edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
+  const order = R.shuffle(V);
+  for (let i = 1; i < n; i++) edges.push([order[i - 1], order[i]]);
+  const extra = 2 + R.int(3);
+  for (let t = 0; t < extra * 4 && edges.length < n - 1 + extra; t++) {
+    const a = R.pick(V), b = R.pick(V);
+    if (a !== b && !has(a, b)) edges.push([a, b]);
+  }
+  const deg = {};
+  V.forEach(v => deg[v] = 0);
+  edges.forEach(e => { deg[e[0]]++; deg[e[1]]++; });
+  const odd = V.filter(v => deg[v] % 2 === 1);
+  const can = odd.length === 0 || odd.length === 2;
+  const ans = can ? 'できる' : 'できない';
+  return {
+    genre: '思考力（一筆書き）',
+    text: '次のような地図があります。' + V.join('・') + 'の' + n + 'つの地点が、以下の道でつながっています。\n\n' + edges.map(e => '・' + e[0] + ' ─ ' + e[1]).join('\n') + '\n\nすべての道をちょうど1回ずつ通る一筆書きはできますか。「できる」か「できない」で答えてください。',
+    hint: '答え方の例：できる',
+    answer: ans + (can ? (odd.length === 2 ? '（' + odd.join('か') + 'から出発する）' : '（どこから出発してもよい）') : ''),
+    accept: can ? ['できる', '可能', 'はい', 'YES', '○'] : ['できない', '不可能', 'いいえ', 'NO', '×'],
+    explain: [
+      '一筆書きができるかは、各地点から出ている道の本数（次数）が奇数か偶数かだけで決まります。',
+      '道の途中で通る地点は「入って出る」ので必ず偶数本必要です。奇数本の地点は、出発点か終着点にしかなれません。',
+      '各地点の道の本数を数えると：' + V.map(v => v + '=' + deg[v] + '本').join('、') + '。',
+      '奇数本の地点は' + (odd.length ? odd.join('・') + 'の' + odd.length + 'か所' : '0か所') + 'です。',
+      '一筆書きができるのは奇数の地点が0か所か2か所のときだけなので、この地図は' + ans + '（' + (can ? (odd.length === 2 ? odd.join('と') + 'が出発点と終着点になります' : '出発点に戻ってくる一筆書きになります') : '奇数の地点が' + odd.length + 'か所あるため') + '）。'
+    ]
+  };
+}
+
+/* ---------- T8. 川渡り（幅優先探索で最小回数） ---------- */
+function thinkRiver() {
+  const m = R.pick([2, 3, 3]);
+  /* 状態: [手前の宣教師, 手前の原住民, 舟の位置(0=手前,1=向こう)] */
+  const okState = (a, b) => {
+    if (a < 0 || b < 0 || a > m || b > m) return false;
+    if (a > 0 && a < b) return false;
+    const a2 = m - a, b2 = m - b;
+    if (a2 > 0 && a2 < b2) return false;
+    return true;
+  };
+  const key = s => s.join(',');
+  const startS = [m, m, 0];
+  const seen = {}; seen[key(startS)] = null;
+  const queue = [startS];
+  let goal = null;
+  while (queue.length && !goal) {
+    const cur = queue.shift();
+    const a = cur[0], b = cur[1], side = cur[2];
+    const dir = side === 0 ? -1 : 1;
+    const loads = [[1, 0], [2, 0], [0, 1], [0, 2], [1, 1]];
+    for (const ld of loads) {
+      const na = a + dir * ld[0], nb = b + dir * ld[1];
+      if (!okState(na, nb)) continue;
+      const from = side === 0 ? [a, b] : [m - a, m - b];
+      if (side === 0 ? (ld[0] > a || ld[1] > b) : (ld[0] > m - a || ld[1] > m - b)) continue;
+      const ns = [na, nb, 1 - side];
+      if (key(ns) in seen) continue;
+      const who = [ld[0] ? '宣教師' + ld[0] + '人' : '', ld[1] ? '原住民' + ld[1] + '人' : ''].filter(Boolean).join('と');
+      seen[key(ns)] = { from: key(cur), act: (side === 0 ? '向こう岸へ' : '手前の岸へ') + who + 'を乗せて渡る' };
+      queue.push(ns);
+      if (na === 0 && nb === 0) { goal = key(ns); break; }
+    }
+  }
+  const path = [];
+  let cur = goal;
+  while (seen[cur]) {
+    const st = cur.split(',');
+    path.unshift(seen[cur].act + ' →（手前に宣教師' + st[0] + '人・原住民' + st[1] + '人）');
+    cur = seen[cur].from;
+  }
+  const steps = path.length;
+  return {
+    genre: '思考力（川渡り）',
+    text: '宣教師' + m + '人と原住民' + m + '人が川を渡ります。舟は1そうで、一度に2人まで乗れ、必ず1人以上が漕ぎます。\nどちらの岸でも、宣教師の人数が原住民より少なくなってしまうと危険です（宣教師が0人の岸は安全です）。\n全員が向こう岸へ渡るには、舟は最低で何往復ぶん、つまり何回渡る必要がありますか。',
+    hint: '答え方の例：11回',
+    answer: steps + '回',
+    accept: [steps + '回', String(steps)],
+    explain: ['最短の渡り方は次の通りです。'].concat(path.map((p, i) => (i + 1) + '. ' + p)).concat([
+      '途中で舟を戻す必要があるため、単純に人数を割った回数では足りません。',
+      'すべての渡り方を回数の少ない順に調べても、これより短い手順は存在しないので、答えは ' + steps + '回 です。'
+    ])
+  };
+}
+
+/* ---------- T9. 時計の針（発想の転換） ---------- */
+function thinkClock() {
+  const kind = R.pick(['overlap', 'angle']);
+  if (kind === 'overlap') {
+    const hours = R.pick([12, 24]);
+    const ans = hours === 12 ? 11 : 22;
+    return {
+      genre: '思考力（時計）',
+      text: 'アナログ時計の長針と短針は、' + hours + '時間のあいだにちょうど重なることが何回ありますか。\n（0時ちょうどの重なりは数え、' + hours + '時間後の重なりは数えないものとします）',
+      hint: '答え方の例：11回',
+      answer: ans + '回',
+      accept: [ans + '回', String(ans)],
+      explain: [
+        '「1時間に1回だから12回」と考えたくなりますが、実際は違います。',
+        '長針は1時間に1周、短針は12時間に1周します。つまり12時間で長針は12周、短針は1周し、その差は11周です。',
+        '長針が短針をちょうど1周ぶん追い越すたびに1回重なるので、12時間では11回になります。',
+        hours + '時間なら ' + ans + '回 です。重なる間隔は1時間ではなく約1時間5分27秒ずつになります。'
+      ]
+    };
+  }
+  const h = 1 + R.int(11), mm = R.pick([0, 20, 30, 40]);
+  const hAng = (h % 12) * 30 + mm * 0.5;
+  const mAng = mm * 6;
+  let d = Math.abs(hAng - mAng);
+  if (d > 180) d = 360 - d;
+  const ans = (Math.round(d * 10) / 10);
+  return {
+    genre: '思考力（時計）',
+    text: h + '時' + (mm === 0 ? 'ちょうど' : mm + '分') + 'のとき、アナログ時計の長針と短針がつくる角のうち、小さいほうの角度は何度ですか。',
+    hint: '答え方の例：90度',
+    answer: ans + '度',
+    accept: [ans + '度', String(ans), ans + '°'],
+    explain: [
+      '短針は12時間で1周（360度）するので、1時間で30度、1分で0.5度動きます。',
+      '12時の位置を0度として、短針は ' + (h % 12) + '×30 + ' + mm + '×0.5 = ' + hAng + '度 の位置にあります。',
+      '長針は1分で6度動くので、' + mm + '×6 = ' + mAng + '度 の位置です。',
+      '差は ' + Math.abs(hAng - mAng) + '度' + (Math.abs(hAng - mAng) > 180 ? '。180度を超えているので、小さいほうは 360−' + Math.abs(hAng - mAng) + ' = ' + ans + '度 です。' : '。これが小さいほうの角なので、答えは ' + ans + '度 です。')
+    ]
+  };
+}
+
+/* ---------- T10. 重さの推理（つるかめ算・発想） ---------- */
+function thinkStamp() {
+  const kind = R.pick(['snail', 'crane']);
+  if (kind === 'snail') {
+    const depth = R.pick([10, 12, 15, 20, 30]);
+    const up = R.pick([2, 3, 5]);
+    const down = R.pick([1, 2]);
+    if (up <= down) return thinkStamp();
+    const days = Math.ceil((depth - up) / (up - down)) + 1;
+    return {
+      genre: '思考力（数え方の罠）',
+      text: '深さ' + depth + 'mの井戸の底にカタツムリがいます。\n昼のあいだに' + up + 'm登りますが、夜のあいだに' + down + 'm滑り落ちてしまいます。\nカタツムリが井戸の外に出るのは何日目ですか。',
+      hint: '答え方の例：8日目',
+      answer: days + '日目',
+      accept: [days + '日目', String(days), days + '日'],
+      explain: [
+        '1日で進むのは ' + up + '−' + down + ' = ' + (up - down) + 'm なので、' + depth + '÷' + (up - down) + ' と計算したくなりますが、これは間違いです。',
+        '外に出てしまえば、その夜に滑り落ちることはないからです。つまり最終日だけは ' + up + 'm 丸ごと進めます。',
+        '最終日の朝に残り ' + up + 'm 以下になっていればよいので、それまでに ' + (depth - up) + 'm を1日 ' + (up - down) + 'm ずつ進みます：' + (depth - up) + '÷' + (up - down) + ' = ' + ((depth - up) / (up - down)).toFixed(2).replace(/\.00$/, '') + ' → ' + (days - 1) + '日。',
+        'その翌日に外に出るので、答えは ' + days + '日目 です。'
+      ]
+    };
+  }
+  const heads = 8 + R.int(20);
+  const cranes = 1 + R.int(heads - 1);
+  const turtles = heads - cranes;
+  const legs = cranes * 2 + turtles * 4;
+  return {
+    genre: '思考力（つるかめ算）',
+    text: 'ツルとカメが合わせて' + heads + '匹います。足の数は合わせて' + legs + '本です。\nカメは何匹いますか。（ツルの足は2本、カメの足は4本です）',
+    hint: '答え方の例：5匹',
+    answer: turtles + '匹',
+    accept: [turtles + '匹', String(turtles), turtles + '頭'],
+    explain: [
+      'まず「全部ツルだったら」と仮定してみます。足は ' + heads + '×2 = ' + heads * 2 + '本 になるはずです。',
+      '実際は ' + legs + '本なので、' + legs + '−' + heads * 2 + ' = ' + (legs - heads * 2) + '本 足りません。',
+      'ツル1匹をカメ1匹に置き換えるごとに足は2本ずつ増えるので、置き換える数は ' + (legs - heads * 2) + '÷2 = ' + turtles + '。',
+      'よってカメは ' + turtles + '匹（ツルは ' + cranes + '匹）です。検算：' + cranes + '×2 + ' + turtles + '×4 = ' + legs + '本。'
+    ]
+  };
+}
+
+const THINKING_GENERATORS = [
+  thinkBalance, thinkPoison, thinkProbability, thinkWaterJug, thinkProportion,
+  thinkHandshake, thinkEuler, thinkRiver, thinkClock, thinkStamp
+];
+
+
+/* ===== 共通エンジン =====
+   候補を総当たりし、答えが1通りに定まるヒントだけを採用する仕組み。 */
+
+const R = {
+  int: n => Math.floor(Math.random() * n),
+  pick(a) { return a[this.int(a.length)]; },
+  shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = this.int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  sample(a, n) { return this.shuffle(a).slice(0, n); }
+};
+
+function perms(a) {
+  if (a.length <= 1) return [a.slice()];
+  const out = [];
+  a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(p => out.push([x, ...p])));
+  return out;
+}
+function combos(a, n) {
+  if (n === 0) return [[]];
+  const out = [];
+  a.forEach((x, i) => combos(a.slice(i + 1), n - 1).forEach(c => out.push([x, ...c])));
+  return out;
+}
+
+/* ヒントを貪欲に選び、解が一意になる組を返す */
+function selectClues(cands, pool, solution, key, minClues) {
+  minClues = minClues || 2;
+  const valid = R.shuffle(pool.filter(c => c.test(solution)));
+  let chosen = [], cur = cands;
+  for (const c of valid) {
+    if (cur.length === 1) break;
+    const nxt = cur.filter(c.test);
+    if (nxt.length < cur.length) { chosen.push(c); cur = nxt; }
+  }
+  if (cur.length !== 1 || key(cur[0]) !== key(solution)) return null;
+  /* 冗長なヒントを削って最小限にする */
+  for (let i = chosen.length - 1; i >= 0; i--) {
+    const t = chosen.filter((_, k) => k !== i);
+    if (cands.filter(x => t.every(c => c.test(x))).length === 1) chosen = t;
+  }
+  /* 少なすぎると簡単すぎるので、正しいヒントを足して水増しする（答えは変わらない） */
+  for (const c of valid) {
+    if (chosen.length >= minClues) break;
+    if (!chosen.some(x => x.text === c.text)) chosen.push(c);
+  }
+  return chosen.length >= minClues ? R.shuffle(chosen) : null;
+}
+
+/* ヒントを順に適用した絞り込み過程を解説文にする */
+function narrow(cands, clues) {
+  const lines = ['条件をすべて満たす組み合わせを順に絞り込みます（最初の候補は全' + cands.length + '通り）。'];
+  let cur = cands;
+  clues.forEach((c, i) => {
+    cur = cur.filter(c.test);
+    lines.push('ヒント' + (i + 1) + '「' + c.text + '」を適用 → 候補は' + cur.length + '通りに絞られます。');
+  });
+  lines.push('残った候補は1通りだけなので、これが答えになります。');
+  return lines;
+}
+
+const NAMES = ['太郎', '花子', '次郎', '三郎', 'さくら', '健一', '美咲', '大輔', 'あかね', '悠斗'];
+const ALPHA = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/* 回答の正誤判定（表記ゆれを吸収） */
+function normalize(s) {
+  return (s || '')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s　、,，・\-ー－\/／|｜]/g, '')
+    .replace(/[＝=]/g, '')
+    .replace(/[→⇒>＞]/g, '')
+    .replace(/[（(].*?[)）]/g, '')
+    .toUpperCase();
+}
+function isCorrect(input, q) {
+  const a = normalize(input);
+  if (!a) return false;
+  return q.accept.some(x => normalize(x) === a);
+}
+
+/* ===== 出題の組み立て ===== */
+const CATEGORIES = {
+  number:    { label: '数字パズル',   icon: '🔢', desc: '数列の法則・魔方陣など、数の規則を見抜く問題', pool: () => NUMBER_GENERATORS },
+  reasoning: { label: '推理クイズ',   icon: '🕵️', desc: '条件から犯人・順番・配置を絞り込む論理問題', pool: () => REASONING_GENERATORS },
+  thinking:  { label: '思考力クイズ', icon: '💡', desc: '発想の転換や数学的な工夫で解く応用問題', pool: () => THINKING_GENERATORS },
+  mix:       { label: '総合クイズ',   icon: '🎲', desc: '上の3ジャンルからランダムに10問', pool: () => [] }
+};
+
+/* 指定カテゴリの問題を10問つくる */
+function generateQuizSet(category) {
+  let gens;
+  if (category === 'mix') {
+    const all = NUMBER_GENERATORS.concat(REASONING_GENERATORS, THINKING_GENERATORS);
+    gens = R.shuffle(all).slice(0, 10);
+  } else {
+    gens = R.shuffle(CATEGORIES[category].pool()).slice(0, 10);
+  }
+  return gens.map((g, i) => {
+    const q = g();
+    q.no = i + 1;
+    return q;
+  });
+}
+</script>
+<script>
+  const $ = id => document.getElementById(id);
+  const views = { top: $('view-top'), quiz: $('view-quiz'), result: $('view-result') };
+  let quiz = [], currentCat = 'mix';
+
+  function show(name) {
+    Object.keys(views).forEach(k => views[k].hidden = (k !== name));
+    window.scrollTo(0, 0);
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  /* --- トップのジャンル選択ボタン --- */
+  $('menu').innerHTML = Object.keys(CATEGORIES).map(k =>
+    '<button data-cat="' + k + '">' +
+      '<span class="ic">' + CATEGORIES[k].icon + '</span>' +
+      '<span class="nm">' + CATEGORIES[k].label + '</span>' +
+      '<span class="ds">' + CATEGORIES[k].desc + '</span>' +
+    '</button>').join('');
+  Array.prototype.forEach.call($('menu').querySelectorAll('button'), b => {
+    b.onclick = () => start(b.getAttribute('data-cat'));
+  });
+
+  /* --- 出題 --- */
+  function start(cat) {
+    currentCat = cat;
+    quiz = generateQuizSet(cat);
+    window.__quiz = quiz; /* 動作確認用 */
+    $('quiz-title').textContent = CATEGORIES[cat].icon + ' ' + CATEGORIES[cat].label;
+    $('quiz-list').innerHTML = quiz.map(q =>
+      '<div class="card">' +
+        '<div class="row"><span class="no">Q' + q.no + '</span><span class="genre">' + esc(q.genre) + '</span></div>' +
+        '<div class="qtext' + (q.mono ? ' mono' : '') + '">' + esc(q.text) + '</div>' +
+        '<div class="hint">' + esc(q.hint) + '</div>' +
+        '<input type="text" id="in-' + q.no + '" autocomplete="off" placeholder="ここに答えを記入">' +
+      '</div>').join('');
+    show('quiz');
+  }
+
+  /* --- 採点・解説 --- */
+  function grade() {
+    let correct = 0;
+    $('result-list').innerHTML = quiz.map(q => {
+      const input = ($('in-' + q.no) || {}).value || '';
+      const ok = isCorrect(input, q);
+      if (ok) correct++;
+      return '<div class="card">' +
+        '<div class="row"><span class="no">Q' + q.no + '</span><span class="genre">' + esc(q.genre) + '</span>' +
+          '<span class="res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '正解' : '不正解') + '</span></div>' +
+        '<div class="qtext' + (q.mono ? ' mono' : '') + '">' + esc(q.text) + '</div>' +
+        '<div class="ansbox">' +
+          '<div class="row"><span class="label">あなたの回答</span><span>' + (input ? esc(input) : '（未記入）') + '</span></div>' +
+          '<div class="row"><span class="label">正解</span><span><b>' + esc(q.answer) + '</b></span></div>' +
+        '</div>' +
+        '<div class="exp"><b>解説</b>' + q.explain.map(l => '<p>' + esc(l) + '</p>').join('') + '</div>' +
+      '</div>';
+    }).join('');
+    $('score').textContent = CATEGORIES[currentCat].label + '：10問中 ' + correct + '問正解です。' +
+      (correct === 10 ? ' 全問正解、お見事です。' : correct >= 7 ? ' いい調子です。' : ' 解説を読んで考え方を確認してみてください。');
+    $('score').classList.add('score');
+    show('result');
+  }
+
+  $('btn-answer').onclick = grade;
+  $('btn-back-top').onclick = () => show('top');
+  $('btn-top').onclick = () => show('top');
+  $('btn-retry').onclick = () => start(currentCat);
+</script>
+</body>
+</html>
